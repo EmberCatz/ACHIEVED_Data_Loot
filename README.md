@@ -1,13 +1,15 @@
 # PRODIGY_Data_Loot
 
-Loot tables for [PRODIGY](../PRODIGY)'s Bestiarium: what each creature drops and what skinning it gives, with drop
-chances. It is an optional, load-on-demand data addon: nothing loads until you open a creature's Drops tab.
+Loot tables for [PRODIGY](../PRODIGY): what each creature drops and what skinning it gives, with drop chances
+(Bestiarium); what you can fish in each zone (Fish book); Classic's dungeons and raids with their bosses (Journal). It is an optional, load-on-demand data addon: nothing loads until you open a creature's Drops tab.
 
 ## Where the data comes from
 
 [CMaNGOS classic-db](https://github.com/cmangos/classic-db), commit `c33f90b8eeb3f8bacb53d5cbfee45075c80b416c`
 (2026-11-07), file `Full_DB/ClassicDB_1_12_1_z2815.sql.gz`: the tables `creature_template`, `creature_loot_template`,
-`skinning_loot_template` and `reference_loot_template`.
+`skinning_loot_template`, `reference_loot_template`, `fishing_loot_template`, `skill_fishing_base_level`,
+`instance_template`, `instance_encounters` and `instance_dungeon_encounters`. Instance names are written into the
+build script (the dump only has entrance labels).
 
 These are **Classic's** values. WoW: Forever may have changed some drops, so PRODIGY labels them "Classic data", ticks
 the items you have actually looted in Forever, and lists what you looted that Classic doesn't have as "New in Forever".

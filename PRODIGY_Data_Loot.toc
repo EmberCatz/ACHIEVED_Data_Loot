@@ -1,10 +1,10 @@
 ## Interface: 16001
 ## Title: PRODIGY data: loot tables (Classic)
-## Notes: Creature, skinning and shared loot tables with drop chances from CMaNGOS classic-db (Classic values).
+## Notes: Creature, skinning, fishing and shared loot tables with drop chances, and Classic's dungeons and bosses, from CMaNGOS classic-db (Classic values).
 ## Author: EmberCatz (data: CMaNGOS classic-db contributors)
 ## LoadOnDemand: 1
 ## Dependencies: PRODIGY
-## X-PRODIGY-Data: loot, lootref
+## X-PRODIGY-Data: loot, lootref, fishing, dungeon
 ## X-License: GPL-3.0
 ## X-Source: https://github.com/cmangos/classic-db @ c33f90b8eeb3f8bacb53d5cbfee45075c80b416c
 
