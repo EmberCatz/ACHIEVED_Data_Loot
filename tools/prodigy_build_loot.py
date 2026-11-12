@@ -217,7 +217,8 @@ def build(dump: pathlib.Path, out_dir: pathlib.Path, commit: str = "unknown") ->
     for r in rows:
         fish_skill[int(r[cols.index("entry")])] = int(r[cols.index("skill")])
     fishing = {}
-    for area, t in resolve(numeric_rows(data["fishing_loot_template"])).items():
+    fish_rows = numeric_rows(data["fishing_loot_template"]) if data["fishing_loot_template"][0] else []
+    for area, t in resolve(fish_rows).items():
         enc = encode(t)
         fields = [str(fish_skill[area]) if area in fish_skill else ""] + enc
         while fields and fields[-1] == "":
@@ -225,9 +226,9 @@ def build(dump: pathlib.Path, out_dir: pathlib.Path, commit: str = "unknown") ->
         fishing[area] = "|".join(fields)
 
     # dungeons and raids: their bosses in order, the creature that gives the credit, the level range
-    def table(name):
+    def table(name):  # a dump without the table (the tests' small ones): no rows
         cols, rows = data[name]
-        return [dict(zip(cols, r)) for r in rows]
+        return [dict(zip(cols, r)) for r in rows] if cols else []
     credit = {int(r["entry"]): (int(r["creditType"]), int(r["creditEntry"])) for r in table("instance_encounters")}
     bosses = {}
     for r in sorted(table("instance_dungeon_encounters"), key=lambda r: (int(r["MapId"]), int(r["EncounterIndex"]))):
