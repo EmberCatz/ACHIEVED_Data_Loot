@@ -18,6 +18,12 @@ Since 2026-11-18 the build leaves out gear that classic-db lists at 100 % each i
 rows (Scarlet Judge's reference 34010, Pyrewood Armorer): vmangos has none of them, so they are data errors, not
 drops on every kill (`prodigy_build_loot.plausible`).
 
+**Data from ForeverDB.net (https://foreverdb.net):** the boss drops its players counted in Forever (66 bosses, the
+`fdbK` / `fdbN` fields: drops and kills per item), from the data in ForeverDB's addon (GPL-3.0 with an attribution
+term, see `FDB-NOTICE.txt` and `FDB-LICENSE.txt`; `tools/prodigy_fdb_read.py`, `tools/fdb_forever.json`). PRODIGY
+blends them with Classic's chances and your own corpses, and says so on the Drops tab. ForeverDB's code and its
+website's API are not used.
+
 ## License
 
 GPL-3.0, like its source (see `LICENSE.md`). PRODIGY itself is MIT and a separate addon; this one only hands its data
