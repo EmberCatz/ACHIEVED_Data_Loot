@@ -14,6 +14,10 @@ build script (the dump only has entrance labels).
 These are **Classic's** values. WoW: Forever may have changed some drops, so PRODIGY labels them "Classic data", ticks
 the items you have actually looted in Forever, and lists what you looted that Classic doesn't have as "New in Forever".
 
+Since 2026-11-18 the build leaves out gear that classic-db lists at 100 % each in a table with five or more such
+rows (Scarlet Judge's reference 34010, Pyrewood Armorer): vmangos has none of them, so they are data errors, not
+drops on every kill (`prodigy_build_loot.plausible`).
+
 ## License
 
 GPL-3.0, like its source (see `LICENSE.md`). PRODIGY itself is MIT and a separate addon; this one only hands its data
