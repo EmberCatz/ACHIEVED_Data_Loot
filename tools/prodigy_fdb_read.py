@@ -11,7 +11,8 @@ are plain Lua tables and run here in a sandbox (no libraries at all).
 Writes data/fdb_forever.json: {"version", "build", "credit",
   "quests": {id: {"title", "level", "minLevel", "objective", "starts": [kind, id], "ends": [kind, id], "seen", "new"}},
   "names": {npc: name}, "vendors": {npc: [name, title, uiMap, x, y, side]} (vendors and trainers seen in Forever),
-  "loot": {npc: {item: [drops, kills]}} (boss drops its players counted)}.
+  "loot": {npc: {item: [drops, kills]}} (boss drops its players counted),
+  "seenBy": {npc: [items]} (seen dropping from a boss, no chance measured)}.
 kind: "n" a creature, "o" a game object.
 """
 import json
@@ -79,7 +80,7 @@ def read(folder: pathlib.Path) -> dict:
     # drop counts its players measured on bosses (Loot.lua: "item:pct:src[:h[:kills[:seen]]]", src f = seen in
     # Forever, kills = looted kills it was measured over): {npc: {item: [drops, kills]}}; bosses without a creature id
     # (some of Forever's own dungeons) can't be matched and stay out
-    loot = {}
+    loot, seen_by = {}, {}
     for inst in ns.lootDB.inst.values():
         for boss in (inst["bosses"] or {}).values():
             npc = boss["npc"]
@@ -90,9 +91,12 @@ def read(folder: pathlib.Path) -> dict:
                 if len(p) >= 5 and p[2] == "f" and num(p[0]) and num(p[4]):
                     kills = int(p[4])
                     loot.setdefault(npc, {})[int(p[0])] = [round(float(p[1]) * kills / 100), kills]
+                elif len(p) >= 3 and p[2] == "f" and num(p[0]):  # seen dropping, no chance measured
+                    seen_by.setdefault(npc, set()).add(int(p[0]))
     meta = ns.meta
     return {"version": str(meta["addon"]), "build": str(meta["build"]), "credit": CREDIT,
-            "quests": quests, "names": names, "vendors": vendors, "loot": loot}
+            "quests": quests, "names": names, "vendors": vendors, "loot": loot,
+            "seenBy": {n: sorted(v) for n, v in seen_by.items()}}
 
 
 def copy_fdb_notices(folder: pathlib.Path) -> None:
