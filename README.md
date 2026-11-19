@@ -1,6 +1,6 @@
-# PRODIGY_Data_Loot
+# ACHIEVED_Data_Loot
 
-Loot tables for [PRODIGY](../PRODIGY): what each creature drops and what skinning it gives, with drop chances
+Loot tables for [ACHIEVED](../ACHIEVED): what each creature drops and what skinning it gives, with drop chances
 (Bestiarium); what you can fish in each zone (Fish book); Classic's dungeons and raids with their bosses (Journal). It is an optional, load-on-demand data addon: nothing loads until you open a creature's Drops tab.
 
 ## Where the data comes from
@@ -11,30 +11,30 @@ Loot tables for [PRODIGY](../PRODIGY): what each creature drops and what skinnin
 `instance_template`, `instance_encounters` and `instance_dungeon_encounters`. Instance names are written into the
 build script (the dump only has entrance labels).
 
-These are **Classic's** values. WoW: Forever may have changed some drops, so PRODIGY labels them "Classic data", ticks
+These are **Classic's** values. WoW: Forever may have changed some drops, so ACHIEVED labels them "Classic data", ticks
 the items you have actually looted in Forever, and lists what you looted that Classic doesn't have as "New in Forever".
 
 Since 2026-11-18 the build leaves out gear that classic-db lists at 100 % each in a table with five or more such
 rows (Scarlet Judge's reference 34010, Pyrewood Armorer): vmangos has none of them, so they are data errors, not
-drops on every kill (`prodigy_build_loot.plausible`).
+drops on every kill (`achieved_build_loot.plausible`).
 
 **Data from ForeverDB.net (https://foreverdb.net):** the boss drops its players counted in Forever (66 bosses, the
 `fdbK` / `fdbN` fields: drops and kills per item), from the data in ForeverDB's addon (GPL-3.0 with an attribution
-term, see `FDB-NOTICE.txt` and `FDB-LICENSE.txt`; `tools/prodigy_fdb_read.py`, `tools/fdb_forever.json`). PRODIGY
+term, see `FDB-NOTICE.txt` and `FDB-LICENSE.txt`; `tools/achieved_fdb_read.py`, `tools/fdb_forever.json`). ACHIEVED
 blends them with Classic's chances and your own corpses, and says so on the Drops tab. ForeverDB's code and its
 website's API are not used.
 
 ## License
 
-GPL-3.0, like its source (see `LICENSE.md`). PRODIGY itself is MIT and a separate addon; this one only hands its data
-to PRODIGY through `PRODIGY:AddData`. World of Warcraft content belongs to Blizzard; see classic-db's `COPYRIGHT.md`.
+GPL-3.0, like its source (see `LICENSE.md`). ACHIEVED itself is MIT and a separate addon; this one only hands its data
+to ACHIEVED through `ACHIEVED:AddData`. World of Warcraft content belongs to Blizzard; see classic-db's `COPYRIGHT.md`.
 
 ## Rebuilding
 
-The build script is included as `tools/prodigy_build_loot.py` (its docstring explains the loot rules and the format).
+The build script is included as `tools/achieved_build_loot.py` (its docstring explains the loot rules and the format).
 
 ```
-python -I tools/prodigy_build_loot.py ClassicDB_1_12_1_z2815.sql.gz <folder above this one> --commit <classic-db commit>
+python -I tools/achieved_build_loot.py ClassicDB_1_12_1_z2815.sql.gz <folder above this one> --commit <classic-db commit>
 ```
 
 Then copy classic-db's `LICENSE.md` next to the output.
