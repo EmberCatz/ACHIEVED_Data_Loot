@@ -1,7 +1,7 @@
 # ACHIEVED_Data_Loot
 
 Loot tables for [ACHIEVED](../ACHIEVED): what each creature drops and what skinning it gives, with drop chances
-(Bestiarium); what you can fish in each zone (Fish book); Classic's dungeons and raids with their bosses (Journal). It is an optional, load-on-demand data addon: nothing loads until you open a creature's Drops tab.
+(Bestiary); what you can fish in each zone (Fish book); Classic's dungeons and raids with their bosses (Journal). It is an optional, load-on-demand data addon: nothing loads until you open a creature's Drops tab.
 
 ## Where the data comes from
 
