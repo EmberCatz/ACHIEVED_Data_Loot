@@ -24,6 +24,18 @@ term, see `FDB-NOTICE.txt` and `FDB-LICENSE.txt`; `tools/achieved_fdb_read.py`, 
 blends them with Classic's chances and your own corpses, and says so on the Drops tab. ForeverDB's code and its
 website's API are not used.
 
+Since 2026-11-29 the `dungeon` records hold what ACHIEVED's Journal shows per instance (`tools/achieved_dungeons.py`
+documents every field):
+
+- **AllTheThings** (https://github.com/ATTWoWAddon/AllTheThings, MIT, see `ATT-LICENSE.txt`): which boss, rare, chest or
+  instance drops what, the quests tied to it and its lore text. Items that a creature outside the instance drops in
+  classic-db are left out.
+- **Data from ForeverDB.net (https://foreverdb.net):** Forever's encounter ids and their order, levels, entrances, loot
+  its players saw, and the minimap floors of Forever's own dungeons.
+- **CMaNGOS classic-db:** Classic's encounters and where a boss stands.
+- **The game client's tables** (wago.tools): file ids of the client's own maps, loading screens and portraits
+  (`tools/dungeon_client.json`). No picture is shipped; World of Warcraft content belongs to Blizzard.
+
 ## License
 
 GPL-3.0, like its source (see `LICENSE.md`). ACHIEVED itself is MIT and a separate addon; this one only hands its data

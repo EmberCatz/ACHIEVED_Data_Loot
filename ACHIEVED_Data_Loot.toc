@@ -8,5 +8,6 @@
 ## X-License: GPL-3.0
 ## X-Source: https://github.com/cmangos/classic-db @ c33f90b8eeb3f8bacb53d5cbfee45075c80b416c
 ## X-Credits: Data from ForeverDB.net (https://foreverdb.net): boss drops its players counted in Forever (ForeverDB 0.77.3; GPL-3.0 with an attribution term, see FDB-NOTICE.txt and FDB-LICENSE.txt)
+## X-Source-Forever: https://github.com/ATTWoWAddon/AllTheThings @ b6c3d54a8368a118ea62e40be4deb7de2160670d (the dungeons' own drops, quests and lore; MIT, see ATT-LICENSE.txt)
 
 Data.lua
