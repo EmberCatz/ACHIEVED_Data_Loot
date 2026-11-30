@@ -66,6 +66,9 @@ CREDIT = "Data from ForeverDB.net (https://foreverdb.net)"
 FILES = ("Meta.lua", "QuestForever.lua", "NPCs.lua", "Loot.lua", "Recipes.lua", "Items.lua", "Dungeons.lua", "DungeonMaps.lua",
          "QuestXP.lua", "Rares.lua", "Pets.lua", "Collections.lua", "QuestClassic.lua", "SpecialQuests.lua",
          "Camp.lua", "Favor.lua", "Gather.lua")
+# Read by achieved_fdbapi_compare.py only. The watch copies FILES + COMPARED and the notices, nothing else: since 0.78.0
+# QuestCompletist.lua is in the addon, "NOT licensed under GPL-3.0: do not copy this file out of the addon".
+COMPARED = ("SearchNames.lua", "Gear.lua")
 
 SANDBOX = r"""
 NS = {}
