@@ -24,6 +24,16 @@ term, see `FDB-NOTICE.txt` and `FDB-LICENSE.txt`; `tools/achieved_fdb_read.py`, 
 blends them with Classic's chances and your own corpses, and says so on the Drops tab. ForeverDB's code and its
 website's API are not used.
 
+**Forever Drop Tables' shared drop counts** (https://github.com/valcheffnet/DropTables, credit: "Forever Drop Tables
+contributors, https://github.com/valcheffnet/DropTables"): what Drop Tables' players looted in Forever, per creature the
+looted corpses and per item the corpses that held it (2,730 creatures, 47,123 corpses at commit 50bbd77, 2026-12-03).
+They sit in their own file, `DropTables.lua` (domain `dtdrops`), which is under **CC BY-SA 4.0** like its source, with
+`DT-LICENSE-DATA.txt` (their licence and the notices of the counts they imported, such as Blackthornes Farmer's, MIT).
+Changes: reduced to those two counts, summed over group sizes (`tools/achieved_droptables.py`,
+`tools/droptables.json`). Only their data is used; Drop Tables' code is all rights reserved. ACHIEVED blends the
+counts with Classic's chances and your own corpses (the larger of their sample and ForeverDB's, never both) and says
+so on the Drops tab; with the Drop Tables addon installed it reads that addon's newer counts instead.
+
 Since 2026-11-29 the `dungeon` records hold what ACHIEVED's Journal shows per instance (`tools/achieved_dungeons.py`
 documents every field):
 
@@ -38,7 +48,7 @@ documents every field):
 
 ## License
 
-GPL-3.0, like its source (see `LICENSE.md`). ACHIEVED itself is MIT and a separate addon; this one only hands its data
+GPL-3.0, like its source (see `LICENSE.md`); `DropTables.lua` alone is CC BY-SA 4.0 (`DT-LICENSE-DATA.txt`). ACHIEVED itself is MIT and a separate addon; this one only hands its data
 to ACHIEVED through `ACHIEVED:AddData`. World of Warcraft content belongs to Blizzard; see classic-db's `COPYRIGHT.md`.
 
 ## Rebuilding
