@@ -8,8 +8,8 @@
 ## X-License: GPL-3.0 (DropTables.lua: CC BY-SA 4.0)
 ## X-Source: https://github.com/cmangos/classic-db @ c33f90b8eeb3f8bacb53d5cbfee45075c80b416c
 ## X-Credits: Data from ForeverDB.net (https://foreverdb.net): boss drops its players counted in Forever (ForeverDB 0.89.0; GPL-3.0 with an attribution term, see FDB-NOTICE.txt and FDB-LICENSE.txt)
-## X-Source-Forever: https://github.com/ATTWoWAddon/AllTheThings @ 2ff5e25dec54ce2be147cf11f47d9a91bfc21d73 (the dungeons' own drops, quests and lore; MIT, see ATT-LICENSE.txt)
-## X-Credits-DropTables: Forever Drop Tables contributors, https://github.com/valcheffnet/DropTables (drop counts, commit d9b83f9; CC BY-SA 4.0, see DT-LICENSE-DATA.txt; DropTables.lua only)
+## X-Source-Forever: https://github.com/ATTWoWAddon/AllTheThings @ 566e6dac47b2d4df0e6e3db1f48cc25697aa1a4f (the dungeons' own drops, quests and lore; MIT, see ATT-LICENSE.txt)
+## X-Credits-DropTables: Forever Drop Tables contributors, https://github.com/valcheffnet/DropTables (drop counts, commit b2c297d; CC BY-SA 4.0, see DT-LICENSE-DATA.txt; DropTables.lua only)
 
 Data.lua
 DropTables.lua
