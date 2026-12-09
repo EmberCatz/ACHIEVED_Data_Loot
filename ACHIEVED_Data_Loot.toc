@@ -1,5 +1,6 @@
 ## Interface: 16001
-## Title: ACHIEVED data: loot tables (Classic + Forever)
+## Title: |cffb48cffACHIEVED|r data: loot tables (Classic + Forever)
+## IconTexture: Interface\AddOns\ACHIEVED\Media\Icon
 ## Notes: Creature, skinning, fishing and shared loot tables with drop chances, and Classic's dungeons and bosses, from CMaNGOS classic-db (Classic values).
 ## Author: EmberCatz (data: CMaNGOS classic-db contributors, AllTheThings contributors, ForeverDB.net players, Forever Drop Tables contributors)
 ## LoadOnDemand: 1
