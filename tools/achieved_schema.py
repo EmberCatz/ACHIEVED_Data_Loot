@@ -18,7 +18,10 @@ DOMAINS: dict[str, tuple[str, ...]] = {
     "gear": ("class:n", "subclass:n", "slot:n", "quality:n", "ilvl:n", "req:n", "classes:n", "races:n", "bonding:n",
              "set:n", "armor:n", "dps:n", "speed:n", "stats:s", "forever:b", "name:s"),
     "itemsrc": ("drops:s", "dropN:n", "world:b", "vendors:s", "quests:s", "objects:s", "objectN:n", "containers:s",
-                "pickpocket:s", "starts:n", "dropsBy:s", "rep:s", "zones:s", "only:n"),
+                "pickpocket:s", "starts:n", "dropsBy:s", "rep:s", "zones:s", "only:n",
+                # (2026-12-09) ATT's ways without a vendor, quest or creature, comma-joined codes (achieved_att_read
+                # way_of: "bm", "promo:EPIC_EDITION", "mail:FEAST_OF_WINTER_VEIL", "event:...", "reward:<map id>")
+                "ways:s"),
     "classic": ("none:s",),  # records empty: the id lists sit in its `ids` index
     "tame": ("family:n", "minLevel:n", "maxLevel:n", "rank:n", "name:s", "speed:n", "teaches:s", "zone:n"),
     "cooking": ("item:n", "skill:n", "source:n", "reagents:s", "name:s", "level:n", "bonus:s", "focus:n", "tools:s",
@@ -26,6 +29,14 @@ DOMAINS: dict[str, tuple[str, ...]] = {
     "recipe": ("skill:n", "req:n", "source:n", "item:n", "name:s", "reagents:s", "kind:s", "slot:n", "spec:n",
                "focus:n", "tools:s", "level:n", "quality:n", "yellow:n", "green:n", "grey:n"),
     "npcpos": ("name:s", "spawns:s", "side:s", "type:n", "rank:n", "level:s", "respawn:s"),
+    # (2026-12-10, the user's ask: where every creature roams) what npcpos' two or three spawns leave out, for the panel
+    # map, the nearest spawn and waypoints (Core/Where.lua; achieved_build_items.npc_roam): more = every other classic-db
+    # spawn ("map:x:y;...", one within ROAM_NEAR yards of a kept one left out); wander = how far it strays from its
+    # spawn in yards (classic-db's spawndist, when at least half its spawns wander); paths = its patrol routes
+    # ("map:x,y x,y ...;...", creature_movement / _template, simplified to ROAM_PATH_TOL yards; walked in a loop);
+    # seen = the spots ForeverDB's players saw it in Forever (rares, world coordinates); pool = how many of its spots
+    # hold it at once (ForeverDB's poolLimit, else classic-db's pool_template max_limit; nil = all)
+    "npcroam": ("more:s", "wander:n", "paths:s", "seen:s", "pool:n"),
     "trainer": ("npcs:s",),
     # (2026-11-22) the craft spells each trainer teaches (npc_trainer + its template): Current Zone lists them per trainer
     "teach": ("spells:s",),
@@ -46,8 +57,14 @@ DOMAINS: dict[str, tuple[str, ...]] = {
     # (2026-11-25) world events and holidays: ACHIEVED's key for the event, the creatures only it spawns, its quests
     "event": ("key:s", "npcs:s", "quests:s"),
     "petfamily": ("name:s", "diet:s", "abilities:s", "spec:s", "mods:s", "ranks:s"),
-    "collect": ("kind:s", "item:n", "source:s", "why:s"),
+    # past (2026-12-09): ATT's Classic history of an item nobody names a source for, a code from a closed set (the build's
+    # PAST_CODE: "nyi", "removed:1.4.0", "added:2.0.1"), worded by the addon
+    "collect": ("kind:s", "item:n", "source:s", "why:s", "past:s"),
     "titlehow": ("name:s", "how:s"),
+    # (2026-12-09) hand-written "How to get it" notes for companions, mounts and toys whose way in takes several steps,
+    # by item: our own words in English and German, written from facts in our data (devenv/data/howto_notes.json,
+    # each note's fact ids checked by achieved_howto.load_notes; ACHIEVED/docs/PLAN.md section 3)
+    "howto": ("en:s", "de:s"),
     "camp": ("skill:n", "req:n", "source:n", "item:n", "name:s", "reagents:s", "kind:s", "slot:n", "spec:n",
              "focus:n", "tools:s", "level:n", "quality:n", "yellow:n", "green:n", "grey:n", "tier:n", "fx:s", "kit:n"),
     "favor": ("name:s", "side:s", "prof:n", "items:s"),
@@ -98,15 +115,18 @@ DOMAINS: dict[str, tuple[str, ...]] = {
     # quest handed in at a Horde and an Alliance NPC keeps both), so the panel marks each and the map picks yours
     "qnpc": ("name:s", "spawns:s", "display:n", "side:s"),
     "qobject": ("name:s", "spawns:s"),
+    # (2026-12-09, achieved_quest_mech.py) how a quest's item comes about: what it is made from ("item:count,..."), the
+    # creatures using it summons, the objects it is used at, the creatures it is used on
+    "qitem": ("parts:s", "summons:s", "useAt:s", "useOn:s"),
 }
 
 # which data addon holds which domains (the test reads their Data.lua)
 ADDONS: dict[str, tuple[str, ...]] = {
     "ACHIEVED_Data_Items": ("gear", "itemsrc", "classic", "tame", "cooking", "recipe", "npcpos", "trainer", "petfamily",
                             "collect", "titlehow", "camp", "favor", "favorcrate", "untame", "zone", "teach", "entrance",
-                            "vendor", "weapon", "event", "secret", "grimoire", "trainspell"),
+                            "vendor", "weapon", "event", "secret", "grimoire", "trainspell", "howto", "npcroam"),
     "ACHIEVED_Data_Loot": ("loot", "lootref", "fishing", "dungeon", "dtdrops"),
-    "ACHIEVED_Data_Quests": ("quest", "qchain", "qnpc", "qobject", "qbook"),
+    "ACHIEVED_Data_Quests": ("quest", "qchain", "qnpc", "qobject", "qbook", "qitem"),
 }
 
 

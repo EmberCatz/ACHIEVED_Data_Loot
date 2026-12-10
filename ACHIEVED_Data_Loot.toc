@@ -7,7 +7,7 @@
 ## Dependencies: ACHIEVED
 ## X-ACHIEVED-Data: loot, lootref, fishing, dungeon, dtdrops
 ## X-License: GPL-3.0 (DropTables.lua: CC BY-SA 4.0)
-## X-Source: https://github.com/cmangos/classic-db @ c33f90b8eeb3f8bacb53d5cbfee45075c80b416c
+## X-Source: https://github.com/cmangos/classic-db @ de2fcb33cb7339ed5b69c3aea59e1862c4b46336
 ## X-Credits: Data from ForeverDB.net (https://foreverdb.net): boss drops its players counted in Forever (ForeverDB 0.90.0; GPL-3.0 with an attribution term, see FDB-NOTICE.txt and FDB-LICENSE.txt)
 ## X-Source-Forever: https://github.com/ATTWoWAddon/AllTheThings @ 7c1aa950e239d956a62944b1ef9f44b5f61c8b2f (the dungeons' own drops, quests and lore; MIT, see ATT-LICENSE.txt)
 ## X-Credits-DropTables: Forever Drop Tables contributors, https://github.com/valcheffnet/DropTables (drop counts, commit 190444a; CC BY-SA 4.0, see DT-LICENSE-DATA.txt; DropTables.lua only)
