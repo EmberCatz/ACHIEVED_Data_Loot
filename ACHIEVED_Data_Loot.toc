@@ -5,7 +5,7 @@
 ## Author: EmberCatz (data: CMaNGOS classic-db contributors, AllTheThings contributors, ForeverDB.net players, Forever Drop Tables contributors)
 ## LoadOnDemand: 1
 ## Dependencies: ACHIEVED
-## X-ACHIEVED-Data: loot, lootref, fishing, dungeon, dtdrops
+## X-ACHIEVED-Data: loot, lootref, fishing, dungeon, lootuse, dtdrops
 ## X-License: GPL-3.0 (DropTables.lua: CC BY-SA 4.0)
 ## X-Source: https://github.com/cmangos/classic-db @ ea5488baff7e8308af05700779db2b47921159ff
 ## X-Credits: Data from ForeverDB.net (https://foreverdb.net): boss drops its players counted in Forever (ForeverDB 0.90.1; GPL-3.0 with an attribution term, see FDB-NOTICE.txt and FDB-LICENSE.txt)

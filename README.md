@@ -37,6 +37,8 @@ Changes: reduced to those two counts, summed over group sizes (`tools/achieved_d
 counts with Classic's chances and your own corpses (the larger of their sample and ForeverDB's, never both) and says
 so on the Drops tab; with the Drop Tables addon installed it reads that addon's newer counts instead.
 
+Since 2026-12-11 `lootuse` lists per item the instances whose own loot (the `dungeon` holders) names it (`tools/achieved_item_use.py`; 2,109 items, about 0.04 MB).
+
 Since 2026-11-29 the `dungeon` records hold what ACHIEVED's Journal shows per instance (`tools/achieved_dungeons.py`
 documents every field):
 
