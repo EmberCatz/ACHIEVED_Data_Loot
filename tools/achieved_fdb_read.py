@@ -16,7 +16,10 @@ Writes data/fdb_forever.json: {"version", "build", "credit",
   "recipes": {craft spell: {"prof", "name", "skill", "yellow", "green", "grey", "item", "count", "reagents",
              "learned" ("i<item>" recipe item, "t" trainer, "a" automatic, "" not known), "camp" (camp tier), "new",
              "classicSkill" (1: the skill is Classic's trainer data, not seen in Forever), "focus" (a place's name),
-             "tools" (item names)}} (2026-11-19: Forever's profession table),
+             "tools" (item names), "fewest", "most" (a random count: count is then the average; 0 = fixed), "cost"
+             (trainer cost in copper, 0 = none), "drops" (recipeInfo dr: up to three creature names, or a phrase
+             such as "world drop (level 11-37 creatures)"), "dropsAll" (dn: drop sources in all)}} (2026-11-19:
+             Forever's profession table; the last five 2026-12-11),
   "sold": {item: [vendor npc, ...]} (NPCs.lua: who sells it, Forever's vendors included),
   "itemFacts": {item: {"rep": [[faction name, rank 4-8]], "drop": [creature or object name, chance in 1/10000,
                1 = Classic data, number of sources]}} (Items.lua, PLAN.md F1),
@@ -49,7 +52,22 @@ Writes data/fdb_forever.json: {"version", "build", "credit",
           features, 2026-11-19),
   "favor": {"currency", "rep": {"A", "H"}, "vendors": {npc: [name, side, profession name or ""]},
            "offers": {npc: {item: price in Favor}}, "ranks": {item: reputation rank it needs},
-           "crates": [[crate item, Favor it earns, "item:count,..." to fill it]]} (Favor.lua: Merchant's Favor).
+           "crates": [[crate item, Favor it earns, "item:count,..." to fill it]]} (Favor.lua: Merchant's Favor),
+  "profTrainers": {skill line: [npc, ...]} (NPCs.lua profTrainers: profession trainers by profession name, turned into
+          skill lines by PROF_LINES; 2026-12-11, data_implementation.md step 1: Herbalism and Skinning trainers, whose
+          classic-db rows name no skill, and Forever's own trainers, which classic-db lacks),
+  "twins": {quest: twin} (QuestForever.lua qfTwin: the same quest under another number, same title, level, giver,
+          ender, masks and text; done under one is done under both. As ForeverDB lists it: some pairs one way only),
+  "questItemSrc": {item: {"n<creature>" / "o<object>": share in %}} (QuestForever.lua qfItemSrc, 2026-12-11: items
+          that start a quest and where players looted them. The share is of the item's loots, summing to about 100 per
+          item: who drops it, not a chance per kill),
+  "questInfer": {quest: {objective: [spots]}} (QuestForever.lua qfInfer, 2026-12-11: where an objective that only names
+          an NPC or a trainer happens, inferred from that one's spot; ForeverDB ranks it below every seen place and
+          labels it inferred. The spots are questSeen's base-36 codes),
+  "rareByInst": {instance map: [npc]} (Rares.lua rareByInst, 2026-12-11: the rares inside each dungeon or raid),
+  "counts": {table: records} (2026-12-11, data_implementation.md D0: every ForeverDB table read() reads, by TABLES;
+          the watch's report compares them with the extract in use, so a table ForeverDB renames or drops shows),
+  "missing": [tables read() expected but didn't find] (a warning, not a crash: older versions lack newer tables).
 kind: "n" a creature, "o" a game object.
 """
 import json
@@ -79,6 +97,20 @@ FILES = ("Meta.lua", "QuestForever.lua", "NPCs.lua", "Loot.lua", "Recipes.lua", 
 # Read by achieved_fdbapi_compare.py only. The watch copies FILES + COMPARED and the notices, nothing else: since 0.78.0
 # QuestCompletist.lua is in the addon, "NOT licensed under GPL-3.0: do not copy this file out of the addon".
 COMPARED = ("SearchNames.lua", "Gear.lua")
+# (2026-12-11, D0) Every ForeverDB table read() takes, with where its records sit: None = the table's own entries, a
+# key = the entries of that sub-table, "*" = the entries of every sub-table summed. A new table read() takes goes here
+# too, so its count reaches the watch's report.
+TABLES = {"meta": None, "qfQuests": None, "qfNpcNames": None, "npcs": None, "lootDB": "inst", "recipes": "*",
+          "recipeInfo": None, "sold": None, "items": None, "dungeons": None, "dungeonMaps": None, "rareRows": None,
+          "petBeasts": None, "petFamilies": None, "gatherData": "kinds", "collMounts": None, "collPets": None,
+          "collTitles": None, "qcGone": None, "specialQuests": "chains", "camp": None, "favor": "offers",
+          "qdrop": None, "qfSeen": None, "qfPoi": None, "qxp": "q", "qobj": None, "profTrainers": "*",
+          "qfTwin": None, "qfItemSrc": None, "qfInfer": None,
+          "rareByInst": None}
+# ForeverDB's profession names -> skill lines (profTrainers)
+PROF_LINES = {"Alchemy": 171, "Blacksmithing": 164, "Enchanting": 333, "Engineering": 202, "Leatherworking": 165,
+              "Tailoring": 197, "Herbalism": 182, "Mining": 186, "Skinning": 393, "Cooking": 185, "First Aid": 129,
+              "Fishing": 356}
 
 SANDBOX = r"""
 NS = {}
@@ -138,6 +170,7 @@ def read(folder: pathlib.Path) -> dict:
         if not ok:
             sys.exit(f"{name}: {err}")
     ns = g.NS
+    counts, missing = count_tables(lua, ns)
     quests = {}
     for k, v in ns.qfQuests.items():
         # title|level|min level|objective text|starts|ends|players who saw it|1 = new in Forever|...
@@ -193,7 +226,85 @@ def read(folder: pathlib.Path) -> dict:
             "questXP": {int(q): int(x) for q, x in ((ns.qxp["q"] if ns.qxp is not None else None) or {}).items()
                         if num(str(q))},
             "questCounts": {int(q): str(v) for q, v in (ns.qobj or {}).items() if num(str(q))},
-            "turnins": turnins(folder)}
+            "turnins": turnins(folder), "profTrainers": prof_trainers(ns),
+            "twins": {int(q): int(t) for q, t in (ns.qfTwin or {}).items() if num(str(q)) and num(str(t))},
+            "questItemSrc": quest_item_sources(ns), "questInfer": quest_infer(ns),
+            "rareByInst": {int(m): sorted({int(n) for n in re.findall(r"\d+", str(v))})
+                           for m, v in (ns.rareByInst or {}).items() if num(str(m))},
+            "counts": counts, "missing": missing}
+
+
+def count_tables(lua, ns) -> tuple[dict, list]:
+    """(2026-12-11, D0) {table: records} for every table in TABLES, and the ones missing. A missing table (or sub-table)
+    becomes an empty one, so read() goes on with it empty; only meta is required."""
+    if ns.meta is None:
+        sys.exit("ForeverDB: no meta table (Meta.lua): not ForeverDB's data, or its format changed")
+    fill = lua.eval("function(ns, name, sub) ns[name] = ns[name] or {} if sub then ns[name][sub] = ns[name][sub] or {} end end")
+    counts, missing = {}, []
+    for name, sub in TABLES.items():
+        t = ns[name]
+        if t is None or (sub not in (None, "*") and t[sub] is None):
+            missing.append(name)
+            print(f"ForeverDB: no table {name}{'.' + sub if sub not in (None, '*') else ''}: read as empty",
+                  file=sys.stderr)
+            fill(ns, name, sub if sub not in (None, "*") else None)
+            counts[name] = 0
+            continue
+        if sub == "*":
+            counts[name] = sum(sum(1 for _ in v.values()) if hasattr(v, "values") else 1 for v in t.values())
+        else:
+            counts[name] = sum(1 for _ in (t[sub] if sub else t).keys())
+    return counts, missing
+
+
+ITEM_SRC = re.compile(r"([no])(\d+):([\d.]+)")
+
+
+def quest_infer(ns) -> dict:
+    """QuestForever.lua qfInfer[quest] = {o = {[objective] = "spot spot"}}: {quest: {objective: [spots]}} (2026-12-11)"""
+    out = {}
+    for q, rec in (ns.qfInfer or {}).items():
+        if not num(str(q)) or not hasattr(rec, "keys"):
+            continue
+        for n, codes in (rec["o"] or {}).items():
+            found = SPOT.findall(str(codes))
+            if found and num(str(n)):
+                out.setdefault(int(q), {})[int(n)] = found
+    return out
+
+
+def quest_item_sources(ns) -> dict:
+    """QuestForever.lua qfItemSrc[item] = "n478:65.0 o1765:100.0": {item: {"n478": 65.0, ...}} (2026-12-11). A part in
+    another form is left out with a warning (a new prefix, or a changed format)."""
+    out = {}
+    for item, text in (ns.qfItemSrc or {}).items():
+        if not num(str(item)):
+            continue
+        got = {}
+        for part in str(text).split():
+            m = ITEM_SRC.fullmatch(part)
+            if m:
+                got[m.group(1) + m.group(2)] = float(m.group(3))
+            else:
+                print(f"ForeverDB qfItemSrc[{item}]: unknown part {part!r}, left out", file=sys.stderr)
+        if got:
+            out[int(item)] = got
+    return out
+
+
+def prof_trainers(ns) -> dict:
+    """NPCs.lua profTrainers = {Alchemy = {npc, ...}, ["First Aid"] = {...}}: {skill line: [npc]} (2026-12-11). A name
+    PROF_LINES doesn't know is left out with a warning (a new profession, or a renamed one)."""
+    out = {}
+    for prof, npcs in (ns.profTrainers or {}).items():
+        line = PROF_LINES.get(str(prof))
+        if not line:
+            print(f"ForeverDB profTrainers: unknown profession {prof!r}, left out", file=sys.stderr)
+            continue
+        ids = sorted({int(n) for n in npcs.values() if isinstance(n, (int, float)) and n > 0})
+        if ids:
+            out[line] = ids
+    return out
 
 
 QF_LINE = re.compile(r'^\[(\d+)\]="((?:[^"\\]|\\.)*)"', re.M)
@@ -510,7 +621,15 @@ def recipes(ns) -> dict:
                           "camp": int(f[10] or 0), "new": f[11] == 1, "classicSkill": f[12] == 1,
                           "focus": str(extra["fo"]) if extra is not None and extra["fo"] else "",
                           "tools": ([str(v) for v in tools.values()] if hasattr(tools, "values") else
-                                    [x.strip() for x in str(tools).split(",") if x.strip()] if tools else [])}
+                                    [x.strip() for x in str(tools).split(",") if x.strip()] if tools else []),
+                          # (2026-12-11, data_implementation.md step 4) a random count: fewest and most (count is
+                          # then the average); recipeInfo's trainer cost in copper (tc), its drop sources (dr: up
+                          # to three creature names or a phrase, "Classic data" in ForeverDB's own words) and how
+                          # many there are in all (dn)
+                          "fewest": int(f[13] or 0), "most": int(f[14] or 0),
+                          "cost": int(extra["tc"] or 0) if extra is not None and isinstance(extra["tc"], (int, float)) else 0,
+                          "drops": str(extra["dr"] or "") if extra is not None else "",
+                          "dropsAll": int(extra["dn"] or 0) if extra is not None and isinstance(extra["dn"], (int, float)) else 0}
     return out
 
 

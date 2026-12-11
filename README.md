@@ -44,7 +44,8 @@ documents every field):
   instance drops what, the quests tied to it and its lore text. Items that a creature outside the instance drops in
   classic-db are left out.
 - **Data from ForeverDB.net (https://foreverdb.net):** Forever's encounter ids and their order, levels, entrances, loot
-  its players saw, and the minimap floors of Forever's own dungeons.
+  its players saw, the minimap floors of Forever's own dungeons, and (since 2026-12-11, the last field `rares`) the
+  rares inside each instance (its Rares.lua `rareByInst`: 23 creatures in 10 dungeons).
 - **CMaNGOS classic-db:** Classic's encounters and where a boss stands.
 - **The game client's tables** (wago.tools): file ids of the client's own maps, loading screens and portraits
   (`tools/dungeon_client.json`). No picture is shipped; World of Warcraft content belongs to Blizzard.

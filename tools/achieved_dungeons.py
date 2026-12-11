@@ -29,6 +29,7 @@ Fields added (achieved_schema.py "dungeon"); lists are ";"-joined, items ","-joi
   art      "screen,framed,lore,button,back" file ids (0: none)
   faces    "encounter=file": Blizzard's own portrait of a boss (128 x 64)
   closed   1: Classic's, not in Forever yet (ATT's Forever files leave it out and no player saw its loot)
+  rares    "npc,npc": the rares inside it (ForeverDB's Rares.lua rareByInst, 2026-12-11)
 """
 import difflib
 import json
@@ -309,6 +310,7 @@ def records(data: dict, dungeons: dict, fdb: dict | None, att: dict | None, clie
                if v.get("class") == 9 and ": " in str(v.get("name") or "")}
     fdb_dungeons = {int(k): v for k, v in (fdb.get("dungeons") or {}).items()}
     fdb_maps = {int(k): v for k, v in (fdb.get("dungeonMaps") or {}).items()}
+    rares_in = {int(k): v for k, v in (fdb.get("rareByInst") or {}).items()}
     # an item's bosses over every dungeon: seen at one dungeon only = that dungeon's
     seen_in = {}
     for mid, d in fdb_dungeons.items():
@@ -652,7 +654,9 @@ def records(data: dict, dungeons: dict, fdb: dict | None, att: dict | None, clie
             ";".join(holders), "^".join(f"{k}={text(n)}" for k, n in names.items() if own.get(k) and own[k]["items"]),
             "^".join(wings), ",".join(quests), "^".join(floors), ";".join(spots), ",".join(map(str, arts)), ";".join(faces),
             "" if (at and at["holders"]) or (fd and any((fd.get("seen") or {}).values())) else "1",
+            ",".join(str(n) for n in rares_in.get(mid, [])),
         ]).rstrip("|")
+        count("rares", len(rares_in.get(mid, [])))
     return out
 
 

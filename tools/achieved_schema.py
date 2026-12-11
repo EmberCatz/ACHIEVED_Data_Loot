@@ -23,11 +23,16 @@ DOMAINS: dict[str, tuple[str, ...]] = {
                 # way_of: "bm", "promo:EPIC_EDITION", "mail:FEAST_OF_WINTER_VEIL", "event:...", "reward:<map id>")
                 "ways:s"),
     "classic": ("none:s",),  # records empty: the id lists sit in its `ids` index
-    "tame": ("family:n", "minLevel:n", "maxLevel:n", "rank:n", "name:s", "speed:n", "teaches:s", "zone:n"),
+    # (2026-12-10) display: the beast's first non-zero DisplayId1-4 (classic-db creature_template), for its model on the
+    # Hunter pets page (SetDisplayInfo needs no server answer; SetCreature drew nothing for beasts the client never met)
+    "tame": ("family:n", "minLevel:n", "maxLevel:n", "rank:n", "name:s", "speed:n", "teaches:s", "zone:n", "display:n"),
     "cooking": ("item:n", "skill:n", "source:n", "reagents:s", "name:s", "level:n", "bonus:s", "focus:n", "tools:s",
-                "yellow:n", "green:n", "grey:n"),
+                "yellow:n", "green:n", "grey:n", "yield:s", "cost:n"),
     "recipe": ("skill:n", "req:n", "source:n", "item:n", "name:s", "reagents:s", "kind:s", "slot:n", "spec:n",
-               "focus:n", "tools:s", "level:n", "quality:n", "yellow:n", "green:n", "grey:n"),
+               "focus:n", "tools:s", "level:n", "quality:n", "yellow:n", "green:n", "grey:n",
+               # (2026-12-11, data_implementation.md step 4; also cooking's last two) how many it makes ("3", or "2-4"
+               # when random; empty = one) and the trainer's cost in copper (ForeverDB's Recipes.lua)
+               "yield:s", "cost:n"),
     "npcpos": ("name:s", "spawns:s", "side:s", "type:n", "rank:n", "level:s", "respawn:s"),
     # (2026-12-10, the user's ask: where every creature roams) what npcpos' two or three spawns leave out, for the panel
     # map, the nearest spawn and waypoints (Core/Where.lua; achieved_build_items.npc_roam): more = every other classic-db
@@ -39,7 +44,9 @@ DOMAINS: dict[str, tuple[str, ...]] = {
     "npcroam": ("more:s", "wander:n", "paths:s", "seen:s", "pool:n"),
     "trainer": ("npcs:s",),
     # (2026-11-22) the craft spells each trainer teaches (npc_trainer + its template): Current Zone lists them per trainer
-    "teach": ("spells:s",),
+    # (2026-12-11, the user's ask: the trainer's face beside its profession icon) display: as qnpc's (the first non-zero
+    # DisplayId1-4 of classic-db's creature_template); a profession trainer with no recipes gets a record of display only
+    "teach": ("spells:s", "display:n"),
     # (2026-11-22) instance entrances: instance Map id -> its name, the zones (uiMaps) ATT places its entrance in, and the
     # world positions of its entrance triggers ("continent:x:y;...", npcpos' spawn format; placed in game by Where.Place)
     "entrance": ("name:s", "zones:s", "spots:s"),
@@ -65,11 +72,15 @@ DOMAINS: dict[str, tuple[str, ...]] = {
     # by item: our own words in English and German, written from facts in our data (devenv/data/howto_notes.json,
     # each note's fact ids checked by achieved_howto.load_notes; ACHIEVED/docs/PLAN.md section 3)
     "howto": ("en:s", "de:s"),
+    # (2026-12-10, the user's ask: vendor prices) from the client's item table (ItemSparse, Forever's hotfixes laid
+    # over; achieved_dbcache.client_items): copper a vendor pays for one; copper a vendor charges for `count` of them
+    # (before any reputation discount), only for items some vendor sells (itemsrc `vendors`); count 1 is left out
+    "price": ("sell:n", "buy:n", "count:n"),
     "camp": ("skill:n", "req:n", "source:n", "item:n", "name:s", "reagents:s", "kind:s", "slot:n", "spec:n",
              "focus:n", "tools:s", "level:n", "quality:n", "yellow:n", "green:n", "grey:n", "tier:n", "fx:s", "kit:n"),
     "favor": ("name:s", "side:s", "prof:n", "items:s"),
     "favorcrate": ("favor:n", "fill:s", "level:n"),
-    "untame": ("family:n", "minLevel:n", "maxLevel:n", "rank:n", "name:s"),
+    "untame": ("family:n", "minLevel:n", "maxLevel:n", "rank:n", "name:s", "display:n"),  # (display: as tame's)
     # AllTheThings' zone tree per uiMap (2026-11-20, Current Zone's Completion view; achieved_build_items.zone_records)
     "zone": ("quests:s", "vendors:s", "rares:s", "bosses:s", "treasures:s", "drops:s", "other:s", "trainers:s",
              "ach:s", "explore:s", "fp:s", "factions:s", "names:s",
@@ -90,7 +101,9 @@ DOMAINS: dict[str, tuple[str, ...]] = {
                 # (2026-11-29, the Journal: achieved_dungeons.py) Classic's encounter ids, the lore, the entrance, who
                 # drops what is the dungeon's own, its quests, floors, where its bosses stand, pictures; closed: not in Forever
                 "classic:s", "lore:s", "entry:s", "holders:s", "names:s", "wings:s", "quests:s", "floors:s", "spots:s",
-                "art:s", "faces:s", "closed:b"),
+                "art:s", "faces:s", "closed:b",
+                # (2026-12-11, data_implementation.md step 6) the rares inside it (ForeverDB's Rares.lua rareByInst)
+                "rares:s"),
     # ACHIEVED_Data_Quests (achieved_build_quests.py)
     "quest": ("name:s", "level:n", "requiredLevel:n", "zone:n", "races:n", "classes:n", "special:n", "nextQuest:n",
               "preSingle:s", "preGroup:s", "startNpcs:s", "startObjects:s", "startItems:s", "endNpcs:s", "endObjects:s",
@@ -102,7 +115,13 @@ DOMAINS: dict[str, tuple[str, ...]] = {
               # "skill line:value", "faction:standing points needed"; where it starts, ends and is done in Forever
               # (ForeverDB's base-36 spots; spots = "objective=spot,spot;...")
               "need:s", "objects:s", "choice:s", "reward:s", "more:s", "money:n", "xp:n", "rep:s", "spell:n", "type:n",
-              "time:n", "skill:s", "minRep:s", "at:s", "to:s", "spots:s"),
+              "time:n", "skill:s", "minRep:s", "at:s", "to:s", "spots:s",
+              # (2026-12-11, data_implementation.md step 2) the same quest under another number (ForeverDB's qfTwin,
+              # both ways): done under one is done under both, and the pair counts once
+              "twin:n",
+              # (2026-12-11, step 5) where an objective that only names an NPC happens, guessed from that NPC's spot
+              # (ForeverDB's qfInfer): "objective=spot,spot;..." as spots, only for objectives spots lacks
+              "infer:s"),
     # (2026-11-22) Library Books: the book item that starts the quest, the zones it is found in, how many books a
     # milestone quest needs, its side
     "qbook": ("item:n", "zones:s", "need:n", "side:s"),
@@ -124,7 +143,7 @@ DOMAINS: dict[str, tuple[str, ...]] = {
 ADDONS: dict[str, tuple[str, ...]] = {
     "ACHIEVED_Data_Items": ("gear", "itemsrc", "classic", "tame", "cooking", "recipe", "npcpos", "trainer", "petfamily",
                             "collect", "titlehow", "camp", "favor", "favorcrate", "untame", "zone", "teach", "entrance",
-                            "vendor", "weapon", "event", "secret", "grimoire", "trainspell", "howto", "npcroam"),
+                            "vendor", "weapon", "event", "secret", "grimoire", "trainspell", "howto", "npcroam", "price"),
     "ACHIEVED_Data_Loot": ("loot", "lootref", "fishing", "dungeon", "dtdrops"),
     "ACHIEVED_Data_Quests": ("quest", "qchain", "qnpc", "qobject", "qbook", "qitem"),
 }
